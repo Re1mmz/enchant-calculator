@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор зачарований</title>
+<meta name="claude:search" content="Калькулятор зачарований для Minecraft Java 26.4.1. Выбираешь предмет и чары, страница показывает самый дешёвый порядок объединения книг на наковальне по шагам. Тёмная, в цветах стола зачарований. Enchantment order calculator, anvil calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500&display=swap">
+<style>
+:root{--bg:#17121f;--pan:#241c30;--line:#43365a;--ink:#f3eefa;--dim:#b9adcb;--red:#a3212c;--cy:#5ce6d8;--xp:#8cf23c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding:24px max(16px,calc((100vw - 1200px)/2))}
+header{background:var(--red);display:flex;align-items:center;gap:20px;justify-content:space-between}
+h1,h2,.big,.cost{font-family:"Press Start 2P",Rubik,sans-serif;line-height:1.3;font-weight:400;margin:0}
+h1{font-size:clamp(17px,3.2vw,32px)}h2{font-size:18px;margin:0 0 12px}
+header p{margin:8px 0 0}header svg{width:104px;flex:none}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:start}
+section+section{margin-top:28px}
+button,select{font:inherit;color:var(--ink);background:var(--pan);border:2px solid var(--line);min-height:44px;padding:6px 12px;cursor:pointer}
+select{width:100%;font-size:16px}
+button:hover{border-color:var(--dim)}:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+[aria-pressed=true]{background:var(--cy);border-color:var(--cy);color:#0c2421;font-weight:500}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--dim);font-size:13px}.row.on b{color:var(--cy)}.row b{font-weight:500}
+.lv{display:flex;gap:4px}.lv button{width:44px;padding:0}
+label{display:block;margin-bottom:14px}label span{display:block;margin-bottom:4px;color:var(--dim)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.big{display:block;font-size:clamp(22px,4vw,38px);color:var(--xp)}
+.dim{color:var(--dim)}
+ol{list-style:none;margin:16px 0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 76px;gap:8px;align-items:center;background:var(--pan);border:2px solid var(--line);padding:12px;margin-bottom:8px;cursor:pointer}
+li.done{opacity:.45}li i{font-style:normal;font-size:24px;text-align:center;color:var(--dim)}
+li b{display:block;font-weight:500}li small{display:block;font-size:14px;color:var(--dim)}
+.cost{font-size:20px;color:var(--xp);text-align:right}.cost small{font:13px Rubik,sans-serif;color:var(--dim)}
+li input{width:22px;height:22px;accent-color:var(--cy);margin:0 8px 0 0;vertical-align:-5px}
+footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){header svg{width:72px}li{grid-template-columns:minmax(0,1fr) 62px}li i{display:none}li>div:nth-of-type(2){grid-column:1}li .cost{grid-column:2;grid-row:1/3}}
+</style></head><body>
+<header><div><h1>Калькулятор зачарований</h1><p>Самый дешёвый порядок книг на наковальне. Minecraft Java 26.4.1</p></div>
+<svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b2733" d="M0 3h16v4H0zM5 7h6v3H5zM2 10h12v3H2z"/><path fill="#55505f" d="M0 3h16v1H0zM5 7h1v3H5zM2 10h12v1H2z"/><path fill="#5ce6d8" d="M4 0h8v3H4z"/><path fill="#f3eefa" d="M5 2h7v1H5z"/><path fill="#17121f" d="M7 0h1v2H7z"/></svg></header>
+<main><div>
+<section><h2>Предмет</h2><div class="wrap" id="items"></div></section>
+<section><h2>Чары</h2><div class="wrap" style="margin-bottom:12px"><button id="max">Лучший набор</button><button id="clear">Сбросить</button></div><div id="ench"></div></section>
+</div><div>
+<section><h2>Порядок</h2>
+<label><span>Сколько раз предмет уже был на наковальне</span><select id="uses"><option value="0">Ни разу</option><option value="1">1 раз (штраф 1)</option><option value="2">2 раза (штраф 3)</option><option value="3">3 раза (штраф 7)</option><option value="4">4 раза (штраф 15)</option><option value="5">5 раз (штраф 31)</option></select></label>
+<label><span>Что экономить</span><select id="mode"><option value="lv">Уровни в сумме</option><option value="xp">Очки опыта</option></select></label>
+<div id="out" aria-live="polite"></div></section>
+</div></main>
+<footer>Каждая книга здесь с одним зачарованием сразу нужного уровня. Чары, которые уже есть на предмете, выбирать не надо: они ничего не стоят, но несовместимые с ними книги не лягут. В выживании наковальня не даёт сделать шаг дороже 39 уровней. Переименование добавляет к шагу 1 уровень.</footer>
+<script>
+const DATA={"ench":{"aqua_affinity":{"n":"Подводник","max":1,"book":2,"x":[],"curse":false},"blast_protection":{"n":"Взрывоустойчивость","max":4,"book":2,"x":["protection","fire_protection","projectile_protection"],"curse":false},"binding_curse":{"n":"Проклятие несъёмности","max":1,"book":4,"x":[],"curse":true},"feather_falling":{"n":"Невесомость","max":4,"book":1,"x":[],"curse":false},"breach":{"n":"Пробитие","max":4,"book":2,"x":["sharpness","smite","bane_of_arthropods","impaling","density"],"curse":false},"channeling":{"n":"Громовержец","max":1,"book":4,"x":[],"curse":false},"infinity":{"n":"Бесконечность","max":1,"book":4,"x":["mending"],"curse":false},"knockback":{"n":"Отдача","max":2,"book":1,"x":[],"curse":false},"looting":{"n":"Добыча","max":3,"book":2,"x":[],"curse":false},"loyalty":{"n":"Верность","max":3,"book":1,"x":[],"curse":false},"luck_of_the_sea":{"n":"Везучий рыбак","max":3,"book":2,"x":[],"curse":false},"lunge":{"n":"Рывок","max":3,"book":1,"x":[],"curse":false},"lure":{"n":"Приманка","max":3,"book":2,"x":[],"curse":false},"mending":{"n":"Починка","max":1,"book":2,"x":[],"curse":false},"multishot":{"n":"Тройной выстрел","max":1,"book":2,"x":["piercing"],"curse":false},"piercing":{"n":"Пронзающая стрела","max":4,"book":1,"x":["multishot"],"curse":false},"power":{"n":"Сила","max":5,"book":1,"x":[],"curse":false},"projectile_protection":{"n":"Защита от снарядов","max":4,"book":1,"x":["protection","blast_protection","fire_protection"],"curse":false},"protection":{"n":"Защита","max":4,"book":1,"x":["blast_protection","fire_protection","projectile_protection"],"curse":false},"punch":{"n":"Откидывание","max":2,"book":2,"x":[],"curse":false},"quick_charge":{"n":"Быстрая перезарядка","max":3,"book":1,"x":[],"curse":false},"depth_strider":{"n":"Подводная ходьба","max":3,"book":2,"x":["frost_walker"],"curse":false},"fire_protection":{"n":"Огнеупорность","max":4,"book":1,"x":["protection","blast_protection","projectile_protection"],"curse":false},"efficiency":{"n":"Эффективность","max":5,"book":1,"x":[],"curse":false},"bane_of_arthropods":{"n":"Бич членистоногих","max":5,"book":1,"x":["sharpness","smite","impaling","density","breach"],"curse":false},"frost_walker":{"n":"Ледоход","max":2,"book":2,"x":["depth_strider"],"curse":false},"density":{"n":"Плотность","max":5,"book":1,"x":["sharpness","smite","bane_of_arthropods","impaling","breach"],"curse":false},"fire_aspect":{"n":"Заговор огня","max":2,"book":2,"x":[],"curse":false},"soul_speed":{"n":"Скорость души","max":3,"book":4,"x":[],"curse":false},"riptide":{"n":"Тягун","max":3,"book":2,"x":["loyalty","channeling"],"curse":false},"thorns":{"n":"Шипы","max":3,"book":4,"x":[],"curse":false},"smite":{"n":"Небесная кара","max":5,"book":1,"x":["sharpness","bane_of_arthropods","impaling","density","breach"],"curse":false},"fortune":{"n":"Удача","max":3,"book":2,"x":["silk_touch"],"curse":false},"sharpness":{"n":"Острота","max":5,"book":1,"x":["smite","bane_of_arthropods","impaling","density","breach"],"curse":false},"silk_touch":{"n":"Шёлковое касание","max":1,"book":4,"x":["fortune"],"curse":false},"unbreaking":{"n":"Прочность","max":3,"book":1,"x":[],"curse":false},"respiration":{"n":"Подводное дыхание","max":3,"book":2,"x":[],"curse":false},"flame":{"n":"Воспламенение","max":1,"book":2,"x":[],"curse":false},"sweeping_edge":{"n":"Разящий клинок","max":3,"book":2,"x":[],"curse":false},"impaling":{"n":"Пронзатель","max":5,"book":2,"x":["sharpness","smite","bane_of_arthropods","density","breach"],"curse":false},"vanishing_curse":{"n":"Проклятие утраты","max":1,"book":4,"x":[],"curse":true},"swift_sneak":{"n":"Проворство","max":3,"book":4,"x":[],"curse":false},"wind_burst":{"n":"Порыв ветра","max":3,"book":2,"x":[],"curse":false}},"items":[{"id":"sword","n":"Меч","e":["bane_of_arthropods","looting","fire_aspect","smite","sharpness","knockback","sweeping_edge","mending","unbreaking","vanishing_curse"]},{"id":"spear","n":"Копьё","e":["bane_of_arthropods","looting","fire_aspect","smite","sharpness","knockback","lunge","mending","unbreaking","vanishing_curse"]},{"id":"axe","n":"Топор","e":["bane_of_arthropods","smite","sharpness","fortune","silk_touch","efficiency","mending","unbreaking","vanishing_curse"]},{"id":"mace","n":"Булава","e":["bane_of_arthropods","fire_aspect","smite","density","wind_burst","breach","mending","unbreaking","vanishing_curse"]},{"id":"trident","n":"Трезубец","e":["loyalty","channeling","impaling","riptide","mending","unbreaking","vanishing_curse"]},{"id":"bow","n":"Лук","e":["infinity","flame","punch","power","mending","unbreaking","vanishing_curse"]},{"id":"crossbow","n":"Арбалет","e":["quick_charge","piercing","multishot","mending","unbreaking","vanishing_curse"]},{"id":"pickaxe","n":"Кирка","e":["fortune","silk_touch","efficiency","mending","unbreaking","vanishing_curse"]},{"id":"shovel","n":"Лопата","e":["fortune","silk_touch","efficiency","mending","unbreaking","vanishing_curse"]},{"id":"hoe","n":"Мотыга","e":["fortune","silk_touch","efficiency","mending","unbreaking","vanishing_curse"]},{"id":"helmet","n":"Шлем","e":["blast_protection","protection","projectile_protection","fire_protection","aqua_affinity","respiration","thorns","mending","unbreaking","binding_curse","vanishing_curse"]},{"id":"chest","n":"Нагрудник","e":["blast_protection","protection","projectile_protection","fire_protection","thorns","mending","unbreaking","binding_curse","vanishing_curse"]},{"id":"legs","n":"Поножи","e":["blast_protection","protection","projectile_protection","fire_protection","swift_sneak","thorns","mending","unbreaking","binding_curse","vanishing_curse"]},{"id":"boots","n":"Ботинки","e":["blast_protection","protection","projectile_protection","frost_walker","feather_falling","fire_protection","depth_strider","soul_speed","thorns","mending","unbreaking","binding_curse","vanishing_curse"]},{"id":"elytra","n":"Элитры","e":["mending","unbreaking","binding_curse","vanishing_curse"]},{"id":"shield","n":"Щит","e":["mending","unbreaking","vanishing_curse"]},{"id":"rod","n":"Удочка","e":["luck_of_the_sea","lure","mending","unbreaking","vanishing_curse"]},{"id":"shears","n":"Ножницы","e":["efficiency","mending","unbreaking","vanishing_curse"]},{"id":"flint","n":"Огниво","e":["mending","unbreaking","vanishing_curse"]},{"id":"brush","n":"Кисть","e":["mending","unbreaking","vanishing_curse"]},{"id":"head","n":"Голова или тыква","e":["binding_curse","vanishing_curse"]},{"id":"compass","n":"Компас","e":["vanishing_curse"]}]};
+/*CORE*/
+const xp=l=>l<=16?l*l+6*l:l<=31?2.5*l*l-40.5*l+360:4.5*l*l-162.5*l+2220;
+// books: [{id,v}], v = уровень * цена книги. Бит 0 — сам предмет, он всегда слева.
+function solve(books,uses,mode){
+  const n=books.length+1,N=1<<n,val=Array(N).fill(0),best=Array(N);
+  for(let m=1;m<N;m++){
+    const low=31-Math.clz32(m);val[m]=val[m^(1<<low)]+(low?books[low-1].v:0);
+    const f=best[m]={};
+    if(!(m&(m-1))){f[m===1?uses:0]={c:0};continue}
+    for(let a=(m-1)&m;a;a=(a-1)&m){
+      const b=m^a;if(b&1)continue;
+      for(const x in best[a])for(const y in best[b]){
+        const s=val[b]+2**x+2**y-2;if(s>39)continue;
+        const w=Math.max(x,y)+1,c=best[a][x].c+best[b][y].c+(mode==='xp'?xp(s)+s*1e-5:s+xp(s)*1e-6);
+        if(!f[w]||c<f[w].c-1e-9)f[w]={c,s,a,x,b,y};
+      }
+    }
+  }
+  const f=best[N-1];let w=null;for(const k in f)if(w===null||f[k].c<f[w].c-1e-9)w=k;
+  if(w===null)return null;
+  const steps=[];
+  (function go(m,w){const q=best[m][w];if(!q.s)return;go(q.a,q.x);go(q.b,q.y);steps.push({a:q.a,b:q.b,cost:q.s})})(N-1,w);
+  return{steps,uses:+w};
+}
+/*END*/
+{
+const $=i=>document.getElementById(i),R=['','I','II','III','IV','V'],E=DATA.ench,KEY='ench-calc-1';
+let st={item:'sword',sel:null,uses:0,mode:'lv',done:[]};
+const clash=(a,b)=>E[a].x.includes(b)||E[b].x.includes(a);
+const PREF=['sharpness','protection','density','fortune','depth_strider','mending','multishot','loyalty','channeling'];
+const list=()=>DATA.items.find(i=>i.id===st.item).e;
+function bestSet(){const s={},l=list().filter(e=>!E[e].curse);
+  for(const e of [...PREF.filter(p=>l.includes(p)),...l])if(!Object.keys(s).some(o=>o!==e&&clash(o,e)))s[e]=E[e].max;return s}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const nm=e=>E[e].n+(E[e].max>1?' '+R[st.sel[e]]:'');
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+let text='';
+function draw(){
+  $('items').innerHTML=DATA.items.map(i=>`<button id="i-${i.id}" data-i="${i.id}" aria-pressed="${i.id===st.item}">${i.n}</button>`).join('');
+  $('ench').innerHTML=list().map(e=>{const bad=list().filter(o=>o!==e&&clash(o,e)).map(o=>E[o].n);
+    return `<div class="row ${st.sel[e]?'on':''}"><div style="flex:1 1 150px"><b>${E[e].n}</b>${bad.length?`<small>Не сочетается: ${bad.join(', ')}</small>`:''}</div><div class="lv">${Array.from({length:E[e].max},(_,k)=>`<button id="e-${e}-${k+1}" data-e="${e}" data-l="${k+1}" aria-label="${E[e].n} ${k+1}" aria-pressed="${st.sel[e]===k+1}">${R[k+1]}</button>`).join('')}</div></div>`}).join('');
+  $('uses').value=st.uses;$('mode').value=st.mode;
+  const ids=list().filter(e=>st.sel[e]),bk=ids.map(e=>({id:e,v:st.sel[e]*E[e].book})),name=DATA.items.find(i=>i.id===st.item).n;
+  if(!ids.length){$('out').innerHTML='<p>Выбери хотя бы одно зачарование, и здесь появятся шаги.</p>';return}
+  const r=solve(bk,st.uses,st.mode);
+  if(!r){$('out').innerHTML='<p><b>Слишком дорого.</b> При любом порядке какой-то шаг выходит дороже 39 уровней. Убери часть чар или возьми предмет, который реже бывал на наковальне.</p>';return}
+  const side=m=>{const l=ids.filter((e,k)=>m>>(k+1)&1).map(nm);return m&1?[name,l.join(', ')||(st.uses?'как есть':'без новых чар')]:[l.length>1?'Собранная книга':'Книга',l.join(', ')]};
+  const tot=r.steps.reduce((s,x)=>s+x.cost,0),pts=r.steps.reduce((s,x)=>s+xp(x.cost),0),top=Math.max(...r.steps.map(x=>x.cost));
+  let nv=0,bad=false;bk.forEach((b,k)=>{const s=b.v+2**(st.uses+k)-1;nv+=s;if(s>39)bad=true});
+  const cmp=bad?'Если просто класть книги на предмет по списку, наковальня откажет: «Слишком дорого!»':nv>tot?`Если класть книги на предмет по списку, выйдет ${nv} ${plural(nv,'уровень','уровня','уровней')}.`:'';
+  $('out').innerHTML=`<div class="sum"><div><span class="big">${tot}</span>${plural(tot,'уровень','уровня','уровней')} в сумме</div><div><span class="big">${top}</span>самый дорогой шаг</div><div><span class="big">${pts}</span>очков опыта</div></div>
+  <p class="dim">${cmp} Очки посчитаны для случая, когда перед каждым шагом у тебя ровно столько уровней, сколько он стоит.</p>
+  <ol>${r.steps.map((s,k)=>{const a=side(s.a),b=side(s.b),d=st.done.includes(k);return `<li data-k="${k}" class="${d?'done':''}"><div><b><input type="checkbox" id="s-${k}" aria-label="Шаг ${k+1} сделан" ${d?'checked':''}>${a[0]}</b><small>${a[1]}</small></div><i>+</i><div><b>${b[0]}</b><small>${b[1]}</small></div><div class="cost">${s.cost}<br><small>${plural(s.cost,'уровень','уровня','уровней')}</small></div></li>`}).join('')}</ol>
+  <button id="copy">Скопировать шаги</button>`;
+  text=name+', '+tot+' ур. в сумме\n'+r.steps.map((s,k)=>`${k+1}. ${side(s.a).join(': ')} + ${side(s.b).join(': ')} = ${s.cost} ур.`).join('\n');
+}
+function upd(keep){if(!keep)st.done=[];const f=document.activeElement?.id;save();draw();if(f)$(f)?.focus({preventScroll:true})}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button,li');if(!t)return;const d=t.dataset;
+  if(d.i){st.item=d.i;st.sel=bestSet();upd()}
+  else if(d.e){const e=d.e,l=+d.l;if(st.sel[e]===l)delete st.sel[e];else{for(const o in st.sel)if(o!==e&&clash(o,e))delete st.sel[o];st.sel[e]=l}upd()}
+  else if(d.k){const k=+d.k;st.done=st.done.includes(k)?st.done.filter(x=>x!==k):[...st.done,k];upd(1)}
+  else if(t.id==='max'){st.sel=bestSet();upd()}
+  else if(t.id==='clear'){st.sel={};upd()}
+  else if(t.id==='copy')navigator.clipboard.writeText(text).then(()=>t.textContent='Скопировано',()=>t.textContent='Браузер не дал скопировать');
+});
+$('uses').onchange=e=>{st.uses=+e.target.value;upd()};
+$('mode').onchange=e=>{st.mode=e.target.value;upd()};
+const start=d=>{let s=d?.item?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(s&&DATA.items.some(i=>i.id===s.item))st={...st,...s};if(!st.sel)st.sel=bestSet();draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
